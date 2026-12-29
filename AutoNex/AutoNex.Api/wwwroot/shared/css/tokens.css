@@ -1,0 +1,13 @@
+
+:root {
+  --asphalt: #0E1116;   
+  --concrete: #F3F4F6;  
+  --paper: #FFFFFF;     
+  --line: #E3E5E8;      
+  --muted: #5B616B;     
+  --lane: #F5C400;      
+  --radius: 16px;
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-ui: 'Barlow', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}

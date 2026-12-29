@@ -1,0 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap');
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--concrete); color: var(--asphalt); font-family: var(--font-ui); }
+

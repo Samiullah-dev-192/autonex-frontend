@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set "API_DIR=%~dp0..\AutoNex\AutoNex.Api"
+set "API_DIR=%~dp0AutoNex\AutoNex.Api"
 for %%I in ("%API_DIR%") do set "API_DIR=%%~fI"
 
 if not exist "%API_DIR%\AutoNex.Api.csproj" (
