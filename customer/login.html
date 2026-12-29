@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Customer login | AutoNex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../owner/login.css">
+  <link rel="stylesheet" href="login.css?v=20261221-api-startup">
+</head>
+<body>
+  <main class="login-layout">
+    <a class="brand" href="../index.html">AUTO<span>NEX</span></a>
+    <section class="login-card">
+      <span class="eyebrow">CUSTOMER ACCOUNT</span>
+      <h1>Customer login</h1>
+      <p>Sign in with your customer account to continue to service booking.</p>
+      <form id="customer-login-form">
+        <label for="email">Customer email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <p id="login-error" class="login-error" role="alert" aria-live="polite"></p>
+        <button type="submit" id="submit-login">Sign in</button>
+      </form>
+      <p class="account-switch" id="show-signup-wrap"><button type="button" id="show-signup">Need an account? Create one</button></p>
+      <form id="customer-signup-form" hidden>
+        <label for="name">Full name</label>
+        <input id="name" name="name" type="text" autocomplete="name" value="Samiullah" minlength="2" maxlength="100" required>
+        <label for="signup-email">Email</label>
+        <input id="signup-email" name="email" type="email" autocomplete="email" required>
+        <label for="signup-password">Password (at least 10 characters)</label>
+        <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="200" required>
+        <p id="signup-error" class="login-error" role="alert" aria-live="polite"></p>
+        <button type="submit">Create account</button>
+      </form>
+      <p class="account-switch" id="show-login-wrap" hidden><button type="button" id="show-login">Back to sign in</button></p>
+      <a class="back-link" href="../index.html">← Back to AutoNex home</a>
+    </section>
+    <p class="demo-note">If the API is stopped, double-click Start AutoNex.cmd to restart it.</p>
+  </main>
+  <script src="../api-client.js?v=20261221-api-startup"></script>
+  <script src="login.js?v=20261221-invoice-api"></script>
+</body>
+</html>

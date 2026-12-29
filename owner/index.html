@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Workshop console | AutoNex</title>
+  <link rel="stylesheet" href="owner.css?v=20261221-finance">
+  <script>
+    if (sessionStorage.getItem("autonex-admin-auth") === "true") {
+      document.documentElement.classList.add("admin-authorized");
+    } else {
+      window.location.replace("login.html");
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="owner-app">
+    <aside class="sidebar">
+      <a class="brand" href="../index.html" aria-label="AutoNex home">AUTO<span>NEX</span></a>
+      <div class="shop-label">WORKSHOP CONSOLE</div>
+      <nav class="side-nav" aria-label="Workshop navigation">
+        <a href="#dashboard" data-route="dashboard"><span class="nav-icon">▦</span>Dashboard</a>
+        <a href="#bookings" data-route="bookings"><span class="nav-icon">▣</span>Bookings <b class="nav-count" id="pending-count">—</b></a>
+        <a href="#repairs" data-route="repairs"><span class="nav-icon">⚙</span>Repairs</a>
+        <a href="#workers" data-route="workers"><span class="nav-icon">♙</span>Workers</a>
+        <a href="#inventory" data-route="inventory"><span class="nav-icon">▤</span>Inventory</a>
+        <a href="#expenses" data-route="expenses"><span class="nav-icon">↗</span>Expenses</a>
+      </nav>
+      <a class="sidebar-profile" href="#workers">
+        <span class="profile-avatar" data-admin-initials>AD</span>
+        <span><strong data-admin-name>Admin</strong><small data-admin-role>Admin</small></span>
+      </a>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation">☰</button>
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="global-search" type="search" placeholder="Search repairs and mechanics..." aria-label="Search current data"></label>
+        <div class="top-actions">
+          <a class="customer-link" href="../index.html">Customer site <span aria-hidden="true">↗</span></a>
+          <span class="top-avatar" data-admin-initials>AD</span>
+          <button class="button button-light logout-button" id="admin-logout" type="button">Log out</button>
+        </div>
+      </header>
+      <div id="page-content" class="page-content" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="../api-client.js?v=20261221-api-startup"></script>
+  <script src="owner.js?v=20261221-dsa"></script>
+</body>
+</html>

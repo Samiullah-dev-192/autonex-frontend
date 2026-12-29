@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repair tracking | AutoNex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../base.css?v=20261203-customer-warm-theme" />
+  <link rel="stylesheet" href="customer.css?v=20261204-booking-actions-v3" />
+</head>
+<body>
+  <div class="app customer-app repair-app">
+    <aside class="side">
+      <a href="../index.html" class="logo">AUTO<b>NEX</b></a>
+      <nav aria-label="Customer navigation">
+        <a class="home-link" href="../index.html">Home</a>
+        <a href="vehicle-details.html">My vehicles</a>
+        <a href="book-service.html">Book a service</a>
+        <a class="on" aria-current="page" href="repair-tracking.html">Repairs</a>
+        <a href="invoices.html">Invoices</a>
+      </nav>
+    </aside>
+
+    <main class="main customer-main repair-main">
+      <header class="top repair-page-header">
+        <div><span class="eyebrow">YOUR ACCOUNT</span><h1>Repairs</h1></div>
+        <form class="repair-search" id="repair-search-form" role="search">
+          <label class="sr-only" for="repair-search-input">Search your vehicles</label>
+          <input id="repair-search-input" type="search" placeholder="Search make, model or registration" autocomplete="off">
+          <button class="btn" type="submit">Search</button>
+        </form>
+      </header>
+
+      <section class="api-account" id="api-account" aria-label="AutoNex account"></section>
+      <div class="repair-content">
+        <section class="card repair-panel repair-vehicles-panel">
+          <div class="heading-row">
+            <div>
+              <h2>Your vehicles</h2>
+              <p class="repair-helper">Choose a vehicle to see its repair status and service bookings.</p>
+            </div>
+            <a class="btn light" href="vehicle-details.html">Manage vehicles</a>
+          </div>
+          <div class="repair-vehicle-results" id="repair-vehicle-results" aria-live="polite"></div>
+        </section>
+
+        <section class="card repair-panel repair-detail-panel" id="repair-detail" aria-live="polite">
+          <p class="repair-empty">Loading your vehicles...</p>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog class="repair-dialog" id="appointment-dialog" aria-labelledby="appointment-dialog-title">
+    <form id="appointment-dialog-form">
+      <h2 id="appointment-dialog-title">Reschedule service</h2>
+      <p class="repair-dialog-copy" id="appointment-dialog-copy"></p>
+      <div id="reschedule-fields">
+        <label for="reschedule-date">New date</label>
+        <input id="reschedule-date" type="date" required>
+        <label for="reschedule-time">New time</label>
+        <select id="reschedule-time" required>
+          <option value="9:00 AM">9:00 AM</option>
+          <option value="10:30 AM">10:30 AM</option>
+          <option value="2:30 PM">2:30 PM</option>
+          <option value="4:00 PM">4:00 PM</option>
+          <option value="5:30 PM">5:30 PM</option>
+        </select>
+        <p class="repair-dialog-note" id="reschedule-note"></p>
+      </div>
+      <p class="repair-dialog-error" id="appointment-dialog-error" role="alert" hidden></p>
+      <div class="repair-dialog-actions">
+        <button class="btn light" type="button" id="appointment-dialog-close">Keep booking</button>
+        <button class="btn" type="submit" id="appointment-dialog-confirm">Save new time</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="customer-toast" class="customer-toast" role="status" aria-live="polite"></div>
+  <script src="../api-client.js?v=20261221-api-startup"></script>
+  <script src="customer.js"></script>
+  <script src="repair-tracking.js?v=20261221-repair-stock-quantity"></script>
+</body>
+</html>

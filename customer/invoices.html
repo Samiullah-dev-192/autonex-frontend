@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoices | AutoNex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../base.css?v=20261203-customer-warm-theme">
+  <link rel="stylesheet" href="customer.css?v=20261221-invoice-api">
+</head>
+<body>
+  <div class="app customer-app">
+    <aside class="side">
+      <a href="../index.html" class="logo">AUTO<b>NEX</b></a>
+      <nav aria-label="Customer navigation">
+        <a class="home-link" href="../index.html">Home</a>
+        <a href="vehicle-details.html">My vehicles</a>
+        <a href="book-service.html">Book a service</a>
+        <a href="repair-tracking.html">Repairs</a>
+        <a class="on" aria-current="page" href="invoices.html">Invoices</a>
+      </nav>
+      <div class="urgent"><p>Need it urgently?</p><h3>PRIORITY<br>EXPRESS</h3><a class="btn ghost w" href="book-service.html">Book now</a></div>
+    </aside>
+    <main class="main customer-main">
+      <header class="top">
+        <div><span class="eyebrow">YOUR ACCOUNT</span><h1>Invoices</h1></div>
+        <div class="customer-top-actions"><button class="bell" aria-label="Notifications">♧</button><div class="avatar">ZM</div></div>
+      </header>
+      <div class="customer-content">
+        <div class="invoice-summary">
+          <div><span>Invoices</span><strong id="invoice-count">0</strong></div>
+          <div><span>Total paid</span><strong id="invoice-paid-total">Rs. 0</strong></div>
+          <div><span>Outstanding</span><strong id="invoice-outstanding-total">Rs. 0</strong></div>
+        </div>
+        <div class="invoice-layout">
+          <section class="card invoice-list-card">
+            <div class="customer-card-heading">
+              <div><h2>Service invoices</h2><p>Invoices appear here as soon as you confirm a service booking.</p></div>
+            </div>
+            <div class="invoice-filters">
+              <label class="select-label" for="invoice-vehicle">Vehicle
+                <select id="invoice-vehicle" class="customer-select"><option value="">All vehicles</option></select>
+              </label>
+              <label class="select-label" for="invoice-year">Year
+                <select id="invoice-year" class="customer-select"><option value="">All years</option></select>
+              </label>
+            </div>
+            <div class="invoice-list" id="invoice-list" aria-live="polite"></div>
+          </section>
+          <section class="card invoice-detail" id="invoice-detail" aria-live="polite">
+            <p class="invoice-empty">Your saved service bookings will appear here as invoices.</p>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div id="customer-toast" class="customer-toast" role="status" aria-live="polite"></div>
+  <script src="../api-client.js?v=20261221-invoice-api"></script>
+  <script src="invoices.js?v=20261221-invoice-stock-quantity"></script>
+  <script src="customer.js?v=20261204-no-demo-invoices"></script>
+</body>
+</html>

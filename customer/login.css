@@ -1,0 +1,21 @@
+.account-switch {
+  margin-top: 16px;
+  text-align: center
+}
+
+.account-switch button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #816600;
+  font-size: 12px;
+  font-weight: 700
+}
+
+.account-switch button:hover {
+  text-decoration: underline
+}
+
+.login-card form[hidden],.account-switch[hidden] {
+  display: none
+}

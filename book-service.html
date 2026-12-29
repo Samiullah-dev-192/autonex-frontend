@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book a service | AutoNex</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css?v=20261203-customer-warm-theme"><link rel="stylesheet" href="booking.css?v=20261221-live-stock">
+</head>
+<body data-customer-login="customer/login.html">
+<div class="app wiz">
+  <aside class="side">
+    <a href="index.html" class="logo">AUTO<b>NEX</b></a>
+    <nav aria-label="Customer navigation">
+      <a class="home-link" href="index.html">Home</a>
+      <a href="vehicle-details.html">My vehicles</a>
+      <a class="on" aria-current="page" href="book-service.html">Book a service</a>
+      <a href="customer/repair-tracking.html">Repairs</a>
+      <a href="customer/invoices.html">Invoices</a>
+    </nav>
+  </aside>
+ 
+  <main class="main">
+    <div class="step">Step 3 of 4</div>
+    <h1>Date and time</h1>
+    <p class="sub">Pick a slot and how urgent it is</p>
+ 
+    <div class="layout">
+      <section class="card">
+        <div class="booking-vehicle">
+          <label for="bookingVehicle">Vehicle for this service</label>
+          <select id="bookingVehicle" required></select>
+          <p id="vehiclePrompt" hidden>Add a vehicle in <a href="vehicle-details.html">My vehicles</a> before booking.</p>
+        </div>
+        <div class="parts-picker">
+          <label for="partsSearch">Workshop inventory</label>
+          <input id="partsSearch" type="search" autocomplete="off" placeholder="Search available parts, e.g. brake pads" aria-controls="partsResults" aria-describedby="partsHelp">
+          <p class="parts-help" id="partsHelp">Choose parts and quantities from the workshop's live stock. Stock is reserved when you submit a booking.</p>
+          <div class="parts-results" id="partsResults" aria-live="polite"></div>
+          <div class="selected-parts-wrap">
+            <span class="selected-parts-label">Selected parts</span>
+            <div class="selected-parts" id="selectedParts" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="cal-h"><button id="previousMonth" aria-label="Previous month">&#8249;</button><span id="monthLabel"></span><button id="nextMonth" aria-label="Next month">&#8250;</button></div>
+        <div class="cal" id="cal"></div>
+        <p class="availability-note" id="availabilityNote" aria-live="polite"></p>
+ 
+        <div class="lbl">Available time slots</div>
+        <div class="slots" id="slots">
+          <button class="slot" type="button" aria-pressed="false">09:00</button><button class="slot sel" type="button" aria-pressed="true">10:30</button><button class="slot x" type="button" aria-pressed="false" disabled>12:00</button><button class="slot" type="button" aria-pressed="false">14:30</button>
+          <button class="slot" type="button" aria-pressed="false">16:00</button><button class="slot" type="button" aria-pressed="false">17:30</button>
+        </div>
+ 
+        <div class="lbl nb" style="margin-top:26px">Service type</div>
+        <div class="types" id="types">
+          <button class="type sel" data-type="normal" aria-pressed="true"><h3>Normal</h3><b>Rs. 5,000</b><small>Available from 10 days from today</small></button>
+          <button class="type" data-type="priority" aria-pressed="false"><h3>PRIORITY EXPRESS</h3><b>+Rs. 1,500</b><small>Book an earlier date with priority scheduling</small></button>
+        </div>
+        <p class="note">Priority means faster scheduling, not an instant repair.</p>
+      </section>
+ 
+      <section class="card sum">
+        <div class="row"><span>General service</span><span>Rs. 5,000</span></div>
+        <div id="partsBreakdown" aria-live="polite"></div>
+        <div class="row" id="feeRow" hidden><span>Priority Express fee</span><span>Rs. 1,500</span></div>
+        <hr>
+        <div class="row tot"><span>Estimated total</span><span id="total">RS. 5,000</span></div>
+        <p class="booking-message" id="bookingMessage" role="status" hidden></p>
+        <a class="booking-vehicle-link" id="viewVehicleAppointments" href="vehicle-details.html" hidden>View this vehicle's appointments</a>
+        <a class="booking-vehicle-link" id="viewBookingInvoice" href="customer/invoices.html" hidden>View invoice</a>
+        <div class="acts"><a class="btn ghost" href="vehicle-details.html">Previous</a><button class="btn" id="confirmBooking" type="button">Confirm booking</button></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="api-client.js?v=20261221-api-startup"></script>
+<script src="booking.js?v=20261221-dsa"></script>
+</body>
+</html>
+ 

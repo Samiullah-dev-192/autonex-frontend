@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>Admin login | AutoNex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <main class="login-layout">
+    <a class="brand" href="../index.html">AUTO<span>NEX</span></a>
+    <section class="login-card">
+      <span class="eyebrow">WORKSHOP CONSOLE</span>
+      <h1>Admin login</h1>
+      <p>Sign in to open the independent AutoNex admin workspace.</p>
+      <form id="admin-login-form">
+        <label for="email">Admin email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <p id="login-error" class="login-error" role="alert" aria-live="polite"></p>
+        <button type="submit">Sign in</button>
+      </form>
+      <a class="back-link" href="../index.html">← Back to customer site</a>
+    </section>
+    <p class="demo-note">Sign in with the admin account configured for the AutoNex API.</p>
+  </main>
+  <script src="../api-client.js?v=20261221-api-startup"></script>
+  <script src="login.js?v=20261204-api-integration"></script>
+</body>
+</html>
