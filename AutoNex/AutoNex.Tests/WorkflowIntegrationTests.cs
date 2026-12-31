@@ -11,6 +11,35 @@ namespace AutoNex.Tests;
 public class WorkflowIntegrationTests
 {
     [Fact]
+    public async Task DecideBookingAsync_RejectsSecondBookingForAnAlreadyAcceptedTimeSlot()
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        var db = database.Context;
+        var customer = new User { Name = "Test Customer", Email = "customer@example.test" };
+        var slot = new DateTime(2026, 1, 15, 9, 0, 0, DateTimeKind.Utc);
+        var priorityBooking = CreatePendingBooking(customer, slot, isPriority: true);
+        var normalBooking = CreatePendingBooking(customer, slot, isPriority: false);
+        db.AddRange(customer, priorityBooking, normalBooking);
+        await db.SaveChangesAsync();
+
+        var repairs = new RepairService(db, new UndoService(db));
+        var firstResult = await repairs.DecideBookingAsync(
+            priorityBooking.Id,
+            new RepairDtos.RepairDecisionRequest(Accept: true, Note: null),
+            CancellationToken.None);
+        var secondResult = await repairs.DecideBookingAsync(
+            normalBooking.Id,
+            new RepairDtos.RepairDecisionRequest(Accept: true, Note: null),
+            CancellationToken.None);
+
+        Assert.NotNull(firstResult.Value);
+        Assert.Equal(RepairStatuses.Accepted, priorityBooking.Status);
+        Assert.Equal(409, secondResult.StatusCode);
+        Assert.Contains("already been accepted", secondResult.Error);
+        Assert.Equal(RepairStatuses.Pending, normalBooking.Status);
+    }
+
+    [Fact]
     public async Task AssignMechanicAsync_RejectsSecondBookingForSameMechanicAndTimeSlot()
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
@@ -20,7 +49,7 @@ public class WorkflowIntegrationTests
         var slot = new DateTime(2026, 1, 15, 9, 0, 0, DateTimeKind.Utc);
         var firstBooking = CreateAcceptedBooking(customer, slot);
         var secondBooking = CreateAcceptedBooking(customer, slot);
-        db.AddRange(customer, mechanic, firstBooking, secondBooking);
+        db.AddRange(customer, mechanic, firstBooking);
         await db.SaveChangesAsync();
 
         var repairs = new RepairService(db, new UndoService(db));
@@ -28,6 +57,8 @@ public class WorkflowIntegrationTests
             firstBooking.Id,
             mechanic.Id,
             CancellationToken.None);
+        db.RepairJobs.Add(secondBooking);
+        await db.SaveChangesAsync();
         var secondResult = await repairs.AssignMechanicAsync(
             secondBooking.Id,
             mechanic.Id,
@@ -35,7 +66,38 @@ public class WorkflowIntegrationTests
 
         Assert.NotNull(firstResult.Value);
         Assert.Equal(409, secondResult.StatusCode);
-        Assert.Contains("already has a booking", secondResult.Error);
+        Assert.Contains("already occupies", secondResult.Error);
+        Assert.Null(secondBooking.MechanicId);
+    }
+
+    [Fact]
+    public async Task AssignMechanicAsync_RejectsAnotherMechanicForAnOccupiedTimeSlot()
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        var db = database.Context;
+        var customer = new User { Name = "Test Customer", Email = "customer@example.test" };
+        var firstMechanic = new Mechanic { Name = "First Mechanic", Specialty = "General" };
+        var secondMechanic = new Mechanic { Name = "Second Mechanic", Specialty = "General" };
+        var slot = new DateTime(2026, 1, 15, 9, 0, 0, DateTimeKind.Utc);
+        var firstBooking = CreateAcceptedBooking(customer, slot);
+        var secondBooking = CreateAcceptedBooking(customer, slot);
+        db.AddRange(customer, firstMechanic, secondMechanic, firstBooking);
+        await db.SaveChangesAsync();
+
+        var repairs = new RepairService(db, new UndoService(db));
+        var firstResult = await repairs.AssignMechanicAsync(
+            firstBooking.Id,
+            firstMechanic.Id,
+            CancellationToken.None);
+        db.RepairJobs.Add(secondBooking);
+        await db.SaveChangesAsync();
+        var secondResult = await repairs.AssignMechanicAsync(
+            secondBooking.Id,
+            secondMechanic.Id,
+            CancellationToken.None);
+
+        Assert.NotNull(firstResult.Value);
+        Assert.Equal(409, secondResult.StatusCode);
         Assert.Null(secondBooking.MechanicId);
     }
 
@@ -149,6 +211,22 @@ public class WorkflowIntegrationTests
             Service = "Inspection",
             ServiceDate = serviceDate,
             Status = RepairStatuses.Accepted
+        };
+    }
+
+    private static RepairJob CreatePendingBooking(User customer, DateTime serviceDate, bool isPriority)
+    {
+        return new RepairJob
+        {
+            Customer = customer,
+            VehicleMake = "Test",
+            VehicleModel = "Model",
+            VehicleYear = "2024",
+            VehicleRegistration = Guid.NewGuid().ToString("N")[..8],
+            Service = "Inspection",
+            ServiceDate = serviceDate,
+            IsPriority = isPriority,
+            Status = RepairStatuses.Pending
         };
     }
 

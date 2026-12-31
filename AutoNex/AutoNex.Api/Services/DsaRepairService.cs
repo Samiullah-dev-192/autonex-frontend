@@ -251,6 +251,17 @@ public class RepairService
             return Conflict("Only pending bookings can be accepted or rejected.");
         }
 
+        if (request.Accept && await _db.RepairJobs.AnyAsync(
+            candidate => candidate.Id != job.Id &&
+                candidate.ServiceDate == job.ServiceDate &&
+                candidate.Status != RepairStatuses.Pending &&
+                candidate.Status != RepairStatuses.Rejected &&
+                candidate.Status != RepairStatuses.Completed,
+            cancellationToken))
+        {
+            return Conflict("Another booking has already been accepted for this service time slot.");
+        }
+
         if (!request.Accept)
         {
             var reservedParts = JsonSerializer.Deserialize<List<RepairDtos.RepairPartRequest>>(job.PartsJson) ?? [];
@@ -290,6 +301,7 @@ public class RepairService
         Guid mechanicId,
         CancellationToken cancellationToken)
     {
+        await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
         var job = await GetTrackedJobAsync(repairId, cancellationToken);
         if (job is null)
         {
@@ -311,16 +323,16 @@ public class RepairService
                 StatusCodes.Status404NotFound);
         }
 
-        var mechanicIsBooked = await _db.RepairJobs.AnyAsync(
+        var slotIsOccupied = await _db.RepairJobs.AnyAsync(
             candidate => candidate.Id != job.Id &&
-                candidate.MechanicId == mechanic.Id &&
                 candidate.ServiceDate == job.ServiceDate &&
+                candidate.Status != RepairStatuses.Pending &&
                 candidate.Status != RepairStatuses.Rejected &&
                 candidate.Status != RepairStatuses.Completed,
             cancellationToken);
-        if (mechanicIsBooked)
+        if (slotIsOccupied)
         {
-            return Conflict("This mechanic already has a booking for the selected time slot.");
+            return Conflict("Another booking already occupies this service time slot.");
         }
 
         var previousMechanicId = job.MechanicId;
@@ -336,6 +348,7 @@ public class RepairService
 
         AddHistory(job, $"Mechanic assigned: {mechanic.Name}.");
         await SaveAndLoadAsync(job, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return OperationResult<RepairDtos.RepairJobResponse>.Success(ToResponse(job));
     }
 
