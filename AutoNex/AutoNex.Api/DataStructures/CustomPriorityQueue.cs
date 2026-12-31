@@ -20,11 +20,11 @@ public sealed class CustomPriorityQueue<T> where T : notnull
         SiftUp(_items.Count - 1);
     }
 
-    public T Dequeue()
+    public T? Dequeue()
     {
         if (_items.Count == 0)
         {
-            throw new InvalidOperationException("The priority queue is empty.");
+            return default;
         }
 
         var first = _items[0];

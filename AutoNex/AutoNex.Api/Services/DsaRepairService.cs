@@ -311,6 +311,18 @@ public class RepairService
                 StatusCodes.Status404NotFound);
         }
 
+        var mechanicIsBooked = await _db.RepairJobs.AnyAsync(
+            candidate => candidate.Id != job.Id &&
+                candidate.MechanicId == mechanic.Id &&
+                candidate.ServiceDate == job.ServiceDate &&
+                candidate.Status != RepairStatuses.Rejected &&
+                candidate.Status != RepairStatuses.Completed,
+            cancellationToken);
+        if (mechanicIsBooked)
+        {
+            return Conflict("This mechanic already has a booking for the selected time slot.");
+        }
+
         var previousMechanicId = job.MechanicId;
         job.MechanicId = mechanic.Id;
         if (previousMechanicId != mechanic.Id)

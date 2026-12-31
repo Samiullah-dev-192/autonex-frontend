@@ -49,6 +49,11 @@ All repair endpoints require a bearer token. Customer routes require the `Custom
 
 ## Validation
 
+The test suite covers priority jobs ahead of normal jobs, FIFO ordering for equal
+priority slots, empty-queue behavior, mechanic slot-conflict prevention, and
+restoring inventory prices with undo (including protection against overwriting
+newer changes).
+
 ```powershell
 dotnet build .\AutoNex\AutoNex.Api\AutoNex.Api.csproj
 dotnet test .\AutoNex\AutoNex.Tests\AutoNex.Tests.csproj

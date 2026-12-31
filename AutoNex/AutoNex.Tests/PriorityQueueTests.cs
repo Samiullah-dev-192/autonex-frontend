@@ -31,10 +31,10 @@ public class PriorityQueueTests
     }
 
     [Fact]
-    public void Dequeue_ThrowsWhenQueueIsEmpty()
+    public void Dequeue_ReturnsNullWhenReferenceTypeQueueIsEmpty()
     {
-        var queue = new CustomPriorityQueue<int>(Comparer<int>.Default);
+        var queue = new CustomPriorityQueue<string>(Comparer<string>.Default);
 
-        Assert.Throws<InvalidOperationException>(() => queue.Dequeue());
+        Assert.Null(queue.Dequeue());
     }
 }
