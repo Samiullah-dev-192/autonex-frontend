@@ -49,6 +49,19 @@ public class RepairsController : ControllerBase
     }
 
     [Authorize(Roles = Roles.Customer)]
+    [HttpGet("availability")]
+    public async Task<ActionResult<IReadOnlyList<DateTime>>> GetAvailability(
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetCustomerId(out _))
+        {
+            return Unauthorized();
+        }
+
+        return Ok(await _repairs.GetUnavailableSlotsAsync(cancellationToken));
+    }
+
+    [Authorize(Roles = Roles.Customer)]
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
     {

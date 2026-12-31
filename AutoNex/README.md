@@ -36,6 +36,7 @@ Customer booking, repair tracking, customer approvals/reviews, admin login, and 
 All repair endpoints require a bearer token. Customer routes require the `Customer` role; admin routes require the `Admin` role.
 
 - `POST /api/repairs` — book a repair
+- `GET /api/repairs/availability` — list occupied future service slots for the customer booking calendar
 - `GET /api/repairs` and `GET /api/repairs/{id}` — list/read the signed-in customer's repairs
 - `POST /api/repairs/{id}/approval` — accept or decline requested extra work
 - `POST /api/repairs/{id}/reviews` — review a completed repair

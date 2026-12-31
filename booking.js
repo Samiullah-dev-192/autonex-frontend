@@ -28,6 +28,8 @@ today.setHours(0, 0, 0, 0);
 const calendar = document.getElementById("cal");
 const monthLabel = document.getElementById("monthLabel");
 const availabilityNote = document.getElementById("availabilityNote");
+const slotAvailabilityNote = document.getElementById("slotAvailabilityNote");
+const slotButtons = [...document.querySelectorAll(".slot")];
 const previousMonthButton = document.getElementById("previousMonth");
 const nextMonthButton = document.getElementById("nextMonth");
 const feeRow = document.getElementById("feeRow");
@@ -50,6 +52,9 @@ let serviceStatus = "loading";
 let serviceError = "";
 let selectedDate = null;
 let displayedMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+let unavailableSlots = new Set();
+let slotAvailabilityStatus = "loading";
+let slotAvailabilityError = "";
 let garage = { vehicles: defaultVehicles, selectedVehicleId: "corolla" };
 let garageError = "";
 let bookingConfirmed = false;
@@ -412,6 +417,84 @@ function firstBookableDate(fromDate) {
   return candidate;
 }
 
+function slotTimestamp(date, button) {
+  const [hours, minutes] = button.textContent.trim().split(":").map(Number);
+  const slotDate = new Date(date);
+  slotDate.setHours(hours, minutes, 0, 0);
+  return slotDate.getTime();
+}
+
+function hasAvailableSlot(date) {
+  return slotButtons.some(slot =>
+    !slot.classList.contains("x") && !unavailableSlots.has(slotTimestamp(date, slot))
+  );
+}
+
+function findAvailableBookableDate(fromDate) {
+  const candidate = new Date(fromDate);
+  for (let day = 0; day <= 366; day += 1) {
+    if (isBookable(candidate) && hasAvailableSlot(candidate)) return candidate;
+    candidate.setDate(candidate.getDate() + 1);
+  }
+  return null;
+}
+
+function renderSlots() {
+  slotButtons.forEach(slot => {
+    const fixedUnavailable = slot.classList.contains("x");
+      const waitingForAvailability = !selectedDate || slotAvailabilityStatus !== "ready";
+      const occupied = !waitingForAvailability && unavailableSlots.has(slotTimestamp(selectedDate, slot));
+      slot.hidden = occupied || (!fixedUnavailable && waitingForAvailability);
+      slot.disabled = fixedUnavailable || waitingForAvailability || occupied;
+    if (slot.disabled) {
+      slot.classList.remove("sel");
+      slot.setAttribute("aria-pressed", "false");
+    }
+  });
+
+  const availableSlots = slotButtons.filter(slot => !slot.disabled && !slot.hidden);
+  if (!availableSlots.some(slot => slot.classList.contains("sel"))) {
+    availableSlots[0]?.classList.add("sel");
+  }
+  availableSlots.forEach(slot => {
+    slot.setAttribute("aria-pressed", String(slot.classList.contains("sel")));
+  });
+
+  if (slotAvailabilityStatus === "loading") {
+    slotAvailabilityNote.textContent = "Checking available times…";
+  } else if (slotAvailabilityStatus === "error") {
+    slotAvailabilityNote.textContent = `Available times could not be loaded: ${slotAvailabilityError}`;
+  } else if (!selectedDate || !availableSlots.length) {
+    slotAvailabilityNote.textContent = "No appointment times are available on this date. Choose another date.";
+  } else {
+    slotAvailabilityNote.textContent = "Times already booked by the workshop are hidden.";
+  }
+}
+
+async function loadSlotAvailability() {
+  slotAvailabilityStatus = "loading";
+  renderSlots();
+  try {
+    const occupied = await window.AutoNexApi.request("repairs/availability");
+    if (!Array.isArray(occupied) || occupied.some(value => !Number.isFinite(Date.parse(value)))) {
+      throw new Error("The availability response was invalid.");
+    }
+    unavailableSlots = new Set(occupied.map(value => new Date(value).getTime()));
+    slotAvailabilityStatus = "ready";
+    slotAvailabilityError = "";
+    if (!selectedDate || !isBookable(selectedDate) || !hasAvailableSlot(selectedDate)) {
+      selectedDate = findAvailableBookableDate(earliestDate());
+    }
+    if (selectedDate) {
+      displayedMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+    }
+  } catch (error) {
+    slotAvailabilityStatus = "error";
+    slotAvailabilityError = error.message || "Refresh the page and try again.";
+  }
+  renderCalendar();
+}
+
 function renderCalendar() {
   monthLabel.textContent = monthNames.format(displayedMonth);
   calendar.replaceChildren();
@@ -438,7 +521,8 @@ function renderCalendar() {
   for (let day = 1; day <= daysInMonth; day += 1) {
     const date = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth(), day);
     const button = document.createElement("button");
-    const canBook = isBookable(date);
+    const canBook = isBookable(date) &&
+      (slotAvailabilityStatus !== "ready" || hasAvailableSlot(date));
     button.type = "button";
     button.textContent = String(day);
     button.dataset.date = dateKey(date);
@@ -469,6 +553,7 @@ function renderCalendar() {
     : `Priority appointments are available from ${new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(earliest)}.`;
   previousMonthButton.disabled = displayedMonth.getFullYear() === today.getFullYear() &&
     displayedMonth.getMonth() <= today.getMonth();
+  renderSlots();
 }
 
 function selectServiceType(type) {
@@ -484,10 +569,13 @@ function selectServiceType(type) {
   feeRow.hidden = !priority;
   updateTotal();
 
-  if (!selectedDate || !isBookable(selectedDate)) {
-    selectedDate = firstBookableDate(earliestDate());
+  if (!selectedDate || !isBookable(selectedDate) ||
+      (slotAvailabilityStatus === "ready" && !hasAvailableSlot(selectedDate))) {
+    selectedDate = slotAvailabilityStatus === "ready"
+      ? findAvailableBookableDate(earliestDate())
+      : firstBookableDate(earliestDate());
   }
-  displayedMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+  if (selectedDate) displayedMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
   renderCalendar();
 }
 
@@ -497,6 +585,7 @@ calendar.addEventListener("click", event => {
   clearBookingConfirmation();
   selectedDate = new Date(`${button.dataset.date}T00:00:00`);
   renderCalendar();
+  loadSlotAvailability();
 });
 
 serviceTypes.addEventListener("click", event => {
@@ -508,7 +597,7 @@ document.getElementById("slots").addEventListener("click", event => {
   const button = event.target.closest(".slot");
   if (!button || button.classList.contains("x")) return;
   clearBookingConfirmation();
-  document.querySelectorAll(".slot").forEach(slot => {
+  slotButtons.forEach(slot => {
     const selected = slot === button;
     slot.classList.toggle("sel", selected);
     slot.setAttribute("aria-pressed", String(selected));
@@ -520,6 +609,10 @@ previousMonthButton.addEventListener("click", () => {
   if (previousMonthButton.disabled) return;
   displayedMonth = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() - 1, 1);
   renderCalendar();
+});
+
+window.addEventListener("focus", () => {
+  if (slotAvailabilityStatus === "ready") loadSlotAvailability();
 });
 
 nextMonthButton.addEventListener("click", () => {
@@ -543,7 +636,12 @@ confirmBookingButton.addEventListener("click", async () => {
     showBookingMessage(serviceError || "Wait for the available service list to load before booking.", true);
     return;
   }
-  if (!selectedDate || !isBookable(selectedDate) || !selectedSlot || selectedSlot.classList.contains("x")) {
+  if (slotAvailabilityStatus !== "ready") {
+    showBookingMessage("Available times are not loaded yet. Refresh the page and try again.", true);
+    return;
+  }
+  if (!selectedDate || !isBookable(selectedDate) || !selectedSlot || selectedSlot.disabled ||
+      selectedSlot.classList.contains("x")) {
     showBookingMessage("Choose an available date and time before confirming your booking.", true);
     return;
   }
@@ -595,6 +693,7 @@ confirmBookingButton.addEventListener("click", async () => {
     await loadInventory();
   } catch (error) {
     await loadInventory();
+    await loadSlotAvailability();
     showBookingMessage(error.message || "The API could not save your booking. Check that the backend is running.", true);
     confirmBookingButton.disabled = false;
   }
@@ -607,3 +706,4 @@ loadServiceCatalog();
 loadInventory();
 selectedDate = firstBookableDate(earliestDate());
 renderCalendar();
+loadSlotAvailability();

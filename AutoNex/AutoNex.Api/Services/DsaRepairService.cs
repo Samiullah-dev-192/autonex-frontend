@@ -44,6 +44,19 @@ public class RepairService
         }
 
         await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
+        if (await _db.RepairJobs.AnyAsync(
+            candidate => candidate.ServiceDate == request.ServiceDate &&
+                candidate.Status != RepairStatuses.Pending &&
+                candidate.Status != RepairStatuses.Rejected &&
+                candidate.Status != RepairStatuses.Completed,
+            cancellationToken))
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return OperationResult<RepairDtos.RepairJobResponse>.Failure(
+                "That service time slot is no longer available. Please choose another time.",
+                StatusCodes.Status409Conflict);
+        }
+
         var reservedParts = new List<RepairDtos.RepairPartRequest>(request.Parts.Count);
         var costSnapshots = new List<RepairDtos.PartCostSnapshot>(request.Parts.Count);
         var requestedIds = request.Parts.Select(part => part.InventoryItemId).ToArray();
@@ -153,6 +166,22 @@ public class RepairService
             .OrderByDescending(job => job.CreatedAt)
             .ToListAsync(cancellationToken);
         return jobs.Select(ToResponse).ToList();
+    }
+
+    public async Task<IReadOnlyList<DateTime>> GetUnavailableSlotsAsync(CancellationToken cancellationToken)
+    {
+        var serviceDates = await _db.RepairJobs
+            .AsNoTracking()
+            .Where(job => job.ServiceDate >= DateTime.UtcNow.AddDays(-1) &&
+                job.Status != RepairStatuses.Pending &&
+                job.Status != RepairStatuses.Rejected &&
+                job.Status != RepairStatuses.Completed)
+            .Select(job => job.ServiceDate)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+        return serviceDates
+            .Select(serviceDate => DateTime.SpecifyKind(serviceDate, DateTimeKind.Utc))
+            .ToList();
     }
 
     public async Task<OperationResult<RepairDtos.RepairJobResponse>> GetCustomerJobAsync(

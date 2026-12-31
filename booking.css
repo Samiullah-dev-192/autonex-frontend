@@ -374,6 +374,10 @@
   transition: background .16s,border-color .16s,transform .16s
 }
 
+.slots .slot[hidden] {
+  display: none
+}
+
 .slot:not(.x):hover {
   border-color: var(--y);
   background: #fff9df;

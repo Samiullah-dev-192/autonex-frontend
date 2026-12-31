@@ -11,6 +11,56 @@ namespace AutoNex.Tests;
 public class WorkflowIntegrationTests
 {
     [Fact]
+    public async Task GetUnavailableSlotsAsync_ReturnsActiveAcceptedSlotsButNotPendingSlots()
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        var db = database.Context;
+        var customer = new User { Name = "Test Customer", Email = "customer@example.test" };
+        var occupiedSlot = DateTime.UtcNow.AddDays(20);
+        var acceptedBooking = CreateAcceptedBooking(customer, occupiedSlot);
+        var pendingBooking = CreatePendingBooking(customer, occupiedSlot.AddHours(1), isPriority: false);
+        db.AddRange(customer, acceptedBooking, pendingBooking);
+        await db.SaveChangesAsync();
+
+        var repairs = new RepairService(db, new UndoService(db));
+
+        var unavailableSlots = await repairs.GetUnavailableSlotsAsync(CancellationToken.None);
+
+        Assert.Equal([occupiedSlot], unavailableSlots);
+        Assert.All(unavailableSlots, slot => Assert.Equal(DateTimeKind.Utc, slot.Kind));
+    }
+
+    [Fact]
+    public async Task CreateAsync_RejectsBookingWhenItsSlotHasAlreadyBeenAccepted()
+    {
+        await using var database = await SqliteTestDatabase.CreateAsync();
+        var db = database.Context;
+        var customer = new User { Name = "Test Customer", Email = "customer@example.test" };
+        var occupiedSlot = DateTime.UtcNow.AddDays(20);
+        var acceptedBooking = CreateAcceptedBooking(customer, occupiedSlot);
+        db.AddRange(customer, acceptedBooking);
+        await db.SaveChangesAsync();
+
+        var request = new RepairDtos.CreateRepairRequest(
+            "Toyota",
+            "Corolla",
+            "2024",
+            "TEST123",
+            "General service",
+            occupiedSlot,
+            IsPriority: true,
+            Parts: [],
+            ServiceId: "general-service");
+        var repairs = new RepairService(db, new UndoService(db));
+
+        var result = await repairs.CreateAsync(customer.Id, request, CancellationToken.None);
+
+        Assert.Equal(409, result.StatusCode);
+        Assert.Contains("no longer available", result.Error);
+        Assert.Equal(1, await db.RepairJobs.CountAsync());
+    }
+
+    [Fact]
     public async Task DecideBookingAsync_RejectsSecondBookingForAnAlreadyAcceptedTimeSlot()
     {
         await using var database = await SqliteTestDatabase.CreateAsync();
