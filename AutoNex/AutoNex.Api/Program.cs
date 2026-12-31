@@ -87,8 +87,7 @@ var app = builder.Build();
 var frontendRoot = Path.GetFullPath(Path.Combine(
     app.Environment.ContentRootPath,
     "..",
-    "..",
-    "autonex-frontend"));
+    ".."));
 if (app.Environment.IsDevelopment() && Directory.Exists(frontendRoot))
 {
     var frontendFiles = new PhysicalFileProvider(frontendRoot);

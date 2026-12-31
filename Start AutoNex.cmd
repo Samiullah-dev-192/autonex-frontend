@@ -17,7 +17,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-curl.exe --silent --fail --output NUL http://127.0.0.1:5137/ >nul 2>&1
+curl.exe --silent --fail --output NUL http://127.0.0.1:5137/customer/login.html >nul 2>&1
 if not errorlevel 1 goto open_browser
 
 set "ASPNETCORE_ENVIRONMENT=Development"
@@ -27,7 +27,7 @@ start "AutoNex API" /D "%API_DIR%" dotnet run --no-launch-profile --project "%AP
 
 set /a attempts=0
 :wait_for_api
-curl.exe --silent --fail --output NUL http://127.0.0.1:5137/ >nul 2>&1
+curl.exe --silent --fail --output NUL http://127.0.0.1:5137/customer/login.html >nul 2>&1
 if not errorlevel 1 goto open_browser
 set /a attempts+=1
 if %attempts% GEQ 60 goto start_failed

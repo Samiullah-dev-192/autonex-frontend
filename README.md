@@ -26,7 +26,7 @@ In a second terminal at the repository root, serve the frontend:
 py -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:4173`. The frontend calls the API at `http://127.0.0.1:5137` by default. `Start AutoNex.cmd` starts the API from the repository's backend folder.
+Open `http://127.0.0.1:4173`. The frontend calls the API at `http://127.0.0.1:5137` by default. Alternatively, `Start AutoNex.cmd` starts the API and opens the frontend through that same origin at `http://127.0.0.1:5137`.
 
 For backend setup details and API routes, see [`AutoNex/README.md`](./AutoNex/README.md).
 
